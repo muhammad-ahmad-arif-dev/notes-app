@@ -1,4 +1,7 @@
 import { useState, useEffect } from 'react';
+import { Notes } from './components/Notes';
+import { Header } from './components/Header';
+import { Editor } from './components/Editor';
 import './App.css'
 
 const STORAGE_KEY = 'notes';
@@ -52,11 +55,8 @@ function App() {
 
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-
   const [isEditorOpen, setIsEditorOpen] = useState(false);
-
   const [isNoteExist, setIsNoteExist] = useState(false);
-
   const [noteIdToEdit, setNoteIdToEdit] = useState(null);
 
   const handleNoteEditorOpen = (id) => {
@@ -72,132 +72,29 @@ function App() {
       setTitle('');
       setContent('');
     }
-
   };
 
-  const handleNoteEditorCancel = () => {
-    setTitle('');
-    setContent('');
-    setIsEditorOpen(false);
-  }
-
-  const handleNoteEditorSave = () => {
-
-    if (!title.trim() || !content.trim()) {
-      alert('Please fill in both the title and content fields.');
-      return;
-    }
-
-    isNoteExist ? updateExistingNote() : createNewNote();
-
-    setTitle('');
-    setContent('');
-    setIsEditorOpen(false);
-  }
-
-  const updateExistingNote = () => {
-    setNotes((prevNotes) => {
-      return prevNotes.map(note => {
-        return note.id === noteIdToEdit ? { ...note, title: title.trim(), content: content} : note
-      });
-    });
-  };
-
-  const createNewNote = () => {
-    setNotes((prevNotes) => {
-      const newNote = {
-        id: crypto.randomUUID(),
-        title: title.trim(),
-        content: content
-      }
-      return [newNote, ...prevNotes];
-    });
-  };
-
-  const handleNoteEditorDelete = () => {
-    if (isNoteExist) {
-      setNotes((prevNotes) => {
-        return prevNotes.filter(note => note.id !== noteIdToEdit);
-      });
-    } else {
-      alert('unknown ERROR');
-    }
-    setTitle('');
-    setContent('');
-    setIsEditorOpen(false);
-  }
 
   return (
     <div className="app">
+
       <title>Notes App</title>
-
-      <header>
-        <div className='logo'><h1>Notes App</h1></div>
-        <nav>
-          <button
-            className='new-note-btn'
-            onClick={() => handleNoteEditorOpen(null)}
-            style={{ display: isEditorOpen ? 'none' : 'block' }}
-          >New note</button>
-          <button className='menu-btn'>&#8942;</button>
-        </nav>
-      </header>
-
+      <Header handleNoteEditorOpen={handleNoteEditorOpen} isEditorOpen={isEditorOpen} />
 
       <div className="main">
-        <div className="notes-container">
+        <Notes 
+          notes={notes} 
+          handleNoteEditorOpen={handleNoteEditorOpen} />
+        <Editor
+          notes={notes}
+          setNotes={setNotes}
+          title={title}
+          content={content}
+          isEditorOpen={isEditorOpen}
+          isNoteExist={isNoteExist}
+          noteIdToEdit={noteIdToEdit} />
 
-          {notes.map((note) => (
-            <div
-              key={note.id}
-              id={note.id}
-              className="note"
-              onClick={() => handleNoteEditorOpen(note.id)}
-            >
-              <h3 className="note-title">{note.title}</h3>
-              <p>{note.content}</p>
-              <div className="fade-overlay">
-              </div>
-            </div>
-          ))}
-
-        </div>
-        <div className="editor" style={{ display: isEditorOpen ? 'flex' : 'none' }}>
-          <div className="editor-header">
-            <h2>{ isNoteExist? 'Note Viewer & Editor' : 'New Note'}</h2>
-            <nav className="editor-nav">
-              <button 
-                className="cancel-btn"
-                style={{ display: isNoteExist ? 'block' : 'none'}}
-                onClick={handleNoteEditorDelete}
-              >Delete</button>
-              <button
-                className="cancel-btn"
-                onClick={handleNoteEditorCancel}
-              >Cancel</button>
-              <button
-                className="save-btn"
-                onClick={handleNoteEditorSave}
-              >Save</button>
-            </nav>
-          </div>
-          <input
-            type="text"
-            className="input-title"
-            placeholder="Title"
-            value={title}
-            onChange={event => setTitle(event.target.value)}
-          />
-          <textarea
-            className="text-area-content"
-            placeholder="Write your note here..."
-            value={content}
-            onChange={event => setContent(event.target.value)}
-          ></textarea>
-        </div>
       </div>
-
-
     </div>
   )
 }
